@@ -15,7 +15,7 @@ dotnet add package HybridAuth.JwtManager
 ```json
 {
   "JwtSettings": {
-    "SecretKey": "your-secret-key-at-least-32-characters",
+    "SecretKey": "",
     "Issuer": "https://yourapi.com",
     "Audience": "https://yourapp.com",
     "ValidAudiences": [
@@ -27,6 +27,8 @@ dotnet add package HybridAuth.JwtManager
   }
 }
 ```
+
+> ⚠️ **Never store `SecretKey` in appsettings.json.** Use environment variables or cloud secret managers (AWS Secrets Manager, Azure Key Vault) instead. See [Cloud Secret Managers](#cloud-secret-managers) section below.
 
 ```csharp
 // Program.cs
@@ -142,6 +144,34 @@ These are added automatically to every token:
 |-------|-------------|
 | `jti` | Unique token ID |
 | `iat` | Issued at timestamp |
+
+## Cloud Secret Managers
+
+This package reads from `IConfiguration` — works automatically with any secret source. No code change needed.
+
+```csharp
+// AWS Secrets Manager
+builder.Configuration.AddSecretsManager();
+
+// Azure Key Vault
+builder.Configuration.AddAzureKeyVault(new Uri("https://your-vault.vault.azure.net/"), new DefaultAzureCredential());
+
+// Then use as usual — secret key comes from cloud
+builder.Services.AddHybridJwtManager(builder.Configuration);
+```
+
+Priority: `Cloud Secrets > Environment Variables > appsettings.json`
+
+## Disclaimer
+
+This package is provided **"as is"** without warranty of any kind. The author(s) are not responsible for any damages, data loss, security breaches, or issues arising from the use of this package. It is the consumer's responsibility to:
+
+- Test thoroughly in their environment before production use
+- Never store JWT secret keys in source code or appsettings.json
+- Use environment variables or cloud secret managers for sensitive data
+- Use sufficiently long and random secret keys (minimum 32 characters)
+
+Use at your own risk.
 
 ## License
 
